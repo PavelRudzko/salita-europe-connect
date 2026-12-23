@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
+import { findBlogPost } from "@/data/blog";
 import { brands } from "@/data/brands";
 
 const SITE = "https://salitatrade.pl";
@@ -21,6 +22,10 @@ const pages: Record<string, Meta> = {
     title: "Brands We Trade | SALITA TRADE",
     description:
       "Brands we supply wholesale: Canon, HP, Kyocera, Dell, Synology, QNAP, Konica Minolta, Ricoh, OKI, Epson, Zyxel, ASUS and Supermicro.",
+  },
+  "/blog": {
+    title: "Blog | SALITA TRADE",
+    description: "Practical guides on European freight and buying electronics for your business.",
   },
   "/logistics": {
     title: "European Logistics | SALITA TRADE",
@@ -67,8 +72,12 @@ export default function RouteEffects() {
   const { pathname, hash } = useLocation();
   useEffect(() => {
     const brandMatch = pathname.match(/^\/electronics\/brands\/(.+)$/);
-    const meta = (brandMatch && brandMeta(brandMatch[1])) || pages[pathname] || notFound;
-    const url = SITE + pathname;
+    const routePath = pathname.replace(/\/+$/, "") || "/";
+    const blogMatch = routePath.match(/^\/blog\/([^/]+)$/);
+    const post = blogMatch && findBlogPost(blogMatch[1]);
+    const meta = (post && { title: `${post.title} | SALITA TRADE`, description: post.description })
+      || (brandMatch && brandMeta(brandMatch[1])) || pages[routePath] || notFound;
+    const url = SITE + routePath;
     document.title = meta.title;
     setMeta("name", "description", meta.description);
     setMeta("property", "og:title", meta.title);
